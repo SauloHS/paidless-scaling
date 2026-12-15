@@ -70,7 +70,7 @@ typedef struct {
     int dest_x, dest_y, dest_w, dest_h; /* letterboxed output rect in monitor */
     char status[200];
 
-    bool scaling_off;       /* Shift+Alt+P+S toggles FSR <-> 1:1 nearest */
+    bool scaling_off;       /* Ctrl+Shift+P+S toggles FSR <-> 1:1 nearest */
     float fps;              /* smoothed frames per second, for the HUD */
 
     /* HUD overlay (src/hud.c): fps + render res -> upscaled res. */

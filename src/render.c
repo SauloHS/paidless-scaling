@@ -161,7 +161,10 @@ static void compute_dest(app *a)
     int sw = a->cap_w, sh = a->cap_h;
     int ow = a->cfg.out_w, oh = a->cfg.out_h;
 
-    if (a->cfg.integer_scale > 0 && sw > 0 && sh > 0) {
+    if (a->scaling_off && sw > 0 && sh > 0) {
+        a->dest_w = sw;
+        a->dest_h = sh;
+    } else if (a->cfg.integer_scale > 0 && sw > 0 && sh > 0) {
         int k = a->cfg.integer_scale;
         int w = sw * k, h = sh * k;
         if (w > ow || h > oh) {
@@ -189,8 +192,15 @@ static void render_internal(app *a, bool present)
     flip_source(a);
     compute_dest(a);
 
-    ensure_rt(&a->fbo_out, &a->tex_out, &a->rt_out_w, &a->rt_out_h, a->dest_w, a->dest_h);
-    upscale(a, a->fbo_out, a->dest_w, a->dest_h);
+    GLuint comp_tex;
+    if (a->scaling_off) {
+        /* scaling off: 1:1 nearest centered, skip the upscaler */
+        comp_tex = a->tex_a;
+    } else {
+        ensure_rt(&a->fbo_out, &a->tex_out, &a->rt_out_w, &a->rt_out_h, a->dest_w, a->dest_h);
+        upscale(a, a->fbo_out, a->dest_w, a->dest_h);
+        comp_tex = a->tex_out;
+    }
 
     /* compose letterboxed output into either the display or a final FBO */
     ensure_rt(&a->fbo_final, &a->tex_final, &a->rt_final_w, &a->rt_final_h,
@@ -209,8 +219,8 @@ static void render_internal(app *a, bool present)
     glUniform1i(a->loc_q_mode, 0);
     glBindVertexArray(a->vao);
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, a->tex_out);
-    glBindSampler(0, a->sampler_linear);
+    glBindTexture(GL_TEXTURE_2D, comp_tex);
+    glBindSampler(0, a->scaling_off ? a->sampler_nearest : a->sampler_linear);
     glDrawArrays(GL_TRIANGLES, 0, 6);
     glBindSampler(0, 0);
     glBindVertexArray(0);

@@ -265,8 +265,8 @@ static int emit_text(float *v, int vi, const char *txt, float x, float y)
         float x0 = x, x1 = x + 8.0f * HUD_SCALE;
         float y0 = y, y1 = y + 8.0f * HUD_SCALE;
         float quad[6][4] = {
-            { x0, y0, u0, 1.0f }, { x1, y0, u1, 1.0f }, { x0, y1, u0, 0.0f },
-            { x1, y0, u1, 1.0f }, { x1, y1, u1, 0.0f }, { x0, y1, u0, 0.0f },
+            { x0, y0, u0, 0.0f }, { x1, y0, u1, 0.0f }, { x0, y1, u0, 1.0f },
+            { x1, y0, u1, 0.0f }, { x1, y1, u1, 1.0f }, { x0, y1, u0, 1.0f },
         };
         memcpy(v + vi, quad, sizeof quad);
         vi += 24;

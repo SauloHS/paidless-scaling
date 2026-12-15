@@ -177,16 +177,16 @@ static void usage(const char *argv0)
         "  -h, --help\n", argv0);
 }
 
-/* Shift+Alt+P+S hotkey state, tracked by keycode so it works with both the
+/* Ctrl+Shift+P+S hotkey state, tracked by keycode so it works with both the
    nested (forwarded) and non-nested (local) input paths. */
-enum { KC_SHIFTL = 50, KC_SHIFTR = 62, KC_ALTL = 64, KC_ALTR = 108,
+enum { KC_SHIFTL = 50, KC_SHIFTR = 62, KC_CTRLL = 37, KC_CTRLR = 105,
        KC_P = 33, KC_S = 39 };
 static bool kc_down[256];
 static bool kc_swallow[256];
 
 static bool kc_is_mod(unsigned kc)
 {
-    return kc == KC_SHIFTL || kc == KC_SHIFTR || kc == KC_ALTL || kc == KC_ALTR;
+    return kc == KC_SHIFTL || kc == KC_SHIFTR || kc == KC_CTRLL || kc == KC_CTRLR;
 }
 
 static bool kc_is_ps(unsigned kc)
@@ -197,8 +197,8 @@ static bool kc_is_ps(unsigned kc)
 static bool combo_mods(void)
 {
     bool shift = kc_down[KC_SHIFTL] || kc_down[KC_SHIFTR];
-    bool alt = kc_down[KC_ALTL] || kc_down[KC_ALTR];
-    return shift && alt;
+    bool ctrl = kc_down[KC_CTRLL] || kc_down[KC_CTRLR];
+    return shift && ctrl;
 }
 
 static bool combo_complete(void)
