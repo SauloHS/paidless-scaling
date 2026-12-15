@@ -5,3 +5,4 @@ probe/*
 !probe/*.h
 !probe/*.py
 *.o
+scripts/
